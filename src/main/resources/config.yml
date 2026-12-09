@@ -1,0 +1,118 @@
+# CustomTPA Configuration
+
+# Checking for updates (true / false)
+update-checker: true
+request-timeout: 120          # request lifetime in seconds
+cooldown: 10                  # cooldown between requests (0 = disabled)
+delay: 3                      # delay before teleportation after acceptance (0 = instant)
+
+# Countdown Sound (enum-style name such as ENTITY_EXPERIENCE_ORB_PICKUP,
+# or a namespaced key such as minecraft:block.note_block.pling)
+countdown-sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+
+# Sound when receiving a request (played to the person who received the request)
+request-sound:
+  enabled: true
+  sound: "BLOCK_NOTE_BLOCK_PLING"
+
+# Sound when opening GUI (leave blank to disable)
+gui-open-sound: "BLOCK_NOTE_BLOCK_PLING"
+
+# Daily request limit (0 = unlimited)
+daily-limit: 0
+
+# World filtering mode
+# "blacklist" - only the specified worlds are prohibited
+# "whitelist" - only the specified worlds are allowed
+# An empty list disables filtering in both modes.
+world-filter-mode: "blacklist"
+
+# List of worlds to filter (checked when sending a request and again when teleporting)
+world-filter-list:
+  - "arena"
+  - "event_world"
+  - "minigame"
+
+# Warm Welcome
+warm-welcome:
+  enabled: false
+
+# Visual effects during teleportation
+teleport-effects:
+  enabled: false
+  particle: "PORTAL"          # Particle type (for example, PORTAL, END_ROD, WITCH, ENCHANT)
+  count: 30                   # Number of particles
+
+# Request history (logging)
+# Files are written as <name>-YYYY-MM-DD.<ext> inside the plugin folder.
+request-logging:
+  enabled: false
+  file: "tpa.log"
+
+# TPA Back (return to place after teleportation)
+tpa-back:
+  enabled: false
+
+# Force TPA (customtpa.force right)
+force-tpa:
+  enabled: false
+  notify-target: true         # tell the player that an admin teleported to them
+
+# Log files older than this many days are deleted automatically
+max-log-days: 7
+
+# Cost of sending a request (0 = free, requires Vault, not available on Folia)
+tpa-cost: 0
+tpahere-cost: 0
+
+# Give the money back when a request is denied, cancelled or expires
+refund-on-cancel: true
+
+# Allow /tpaauto to accept /tpahere requests automatically.
+# Disabled by default: otherwise anyone can pull an auto-accepting player to them.
+auto-accept-tpahere: false
+
+# Overwrite bundled language files when the plugin is updated.
+# false = only new keys are added, your edits are kept.
+# true  = files are replaced, the old ones are saved as *.bak
+lang-overwrite-on-update: false
+
+# Command descriptions and usage lines shown in /help.
+# Change them to fit your server. Colour codes with & are supported.
+# Remove a line to keep the built-in text. Aliases are fixed in plugin.yml.
+# New texts are applied on startup; after /ctpa reload they show up in /help
+# only once the server has been restarted.
+commands:
+  tpa:
+    description: "Send a teleportation request"
+    usage: "/<command> <player>"
+  tpahere:
+    description: "Invite a player to your place"
+    usage: "/<command> <player>"
+  tpaccept:
+    description: "Accept a teleport request"
+    usage: "/<command> [player]"
+  tpadeny:
+    description: "Deny a teleport request"
+    usage: "/<command> [player]"
+  tpcancel:
+    description: "Cancel your outgoing request"
+    usage: "/<command>"
+  tpatoggle:
+    description: "Turn on/off receiving requests"
+    usage: "/<command>"
+  customtpa:
+    description: "CustomTPA configuration reload command"
+    usage: "/<command> reload"
+  tpaauto:
+    description: "Turn on/off auto-accept requests"
+    usage: "/<command>"
+  tpastats:
+    description: "Show your request statistics"
+    usage: "/<command>"
+  tpaback:
+    description: "Return to the place before teleportation"
+    usage: "/<command>"
+  tpaforce:
+    description: "Teleport to a player without requesting it"
+    usage: "/<command> <player>"
