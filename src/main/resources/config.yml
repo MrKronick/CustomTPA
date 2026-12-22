@@ -6,9 +6,56 @@ request-timeout: 120          # request lifetime in seconds
 cooldown: 10                  # cooldown between requests (0 = disabled)
 delay: 3                      # delay before teleportation after acceptance (0 = instant)
 
-# Countdown Sound (enum-style name such as ENTITY_EXPERIENCE_ORB_PICKUP,
+# Visual theme: winter, classic or auto (winter from December to February)
+# winter - snowflake accents in chat, icy menu frame, snow particles and a white boss bar
+# classic - the plain look of earlier versions
+theme: winter
+
+# The teleport ritual: what the player sees during the delay and on arrival
+ritual:
+  enabled: true
+  bossbar: true               # progress bar with the countdown (otherwise the action bar is used)
+  spiral: true                # particles spiralling around the player
+  sounds: true                # countdown sound with a rising pitch
+  arrival-burst: true         # particles and a sound at the destination
+  cancel-on-damage: true      # taking damage cancels the teleport
+  particle: ""                # empty = the theme default (SNOWFLAKE for winter, PORTAL for classic)
+  arrival-sound: ""           # empty = the theme default
+
+# Warn about (or stop) teleports to a dangerous place: lava, the void, a long fall, hostile mobs
+safe-teleport:
+  mode: warn                  # off, warn or block
+  fall-distance: 8            # blocks without ground below that count as a long fall
+  mob-radius: 8
+  mob-count: 4                # hostile mobs nearby that count as dangerous (0 = ignore mobs)
+
+# Favorites and blocked players (/tpfav, /tpblock, /tpfriends)
+players:
+  max-favorites: 30
+  max-blocked: 100
+
+# Homes, warps and spawn. Everything is disabled by default and each part is switched on
+# separately. A server restart is needed after changing these switches.
+# The commands are only registered when a part is enabled, so they do not clash with other plugins.
+# Teleports use the same delay, queue, ritual, world filter and safe teleport as /tpa.
+homes:
+  enabled: false
+  default-limit: 3            # homes per player; raise it with customtpa.homes.limit.<number>
+  cooldown: 0                 # seconds between /home uses (0 = none)
+warps:
+  enabled: false
+  cooldown: 0
+  per-warp-permission: false  # true = every warp needs customtpa.warp.use.<name>
+spawn:
+  enabled: false
+  cooldown: 0
+  per-world: false            # true = one spawn point for every world
+  teleport-on-first-join: false
+  teleport-on-respawn: false  # only when the player has no bed or respawn anchor
+
+# Countdown Sound (enum-style name such as BLOCK_AMETHYST_BLOCK_CHIME,
 # or a namespaced key such as minecraft:block.note_block.pling)
-countdown-sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+countdown-sound: "BLOCK_AMETHYST_BLOCK_CHIME"
 
 # Sound when receiving a request (played to the person who received the request)
 request-sound:
@@ -88,6 +135,14 @@ essentialsx-sync:
   # Start the EssentialsX teleport cooldown after every successful CustomTPA teleport
   update-essentials-cooldown: true
 
+# Protection against mass teleports and request floods.
+# Accepted teleports go through a queue and are executed at a limited speed, so
+# dozens of players teleporting at the same moment cannot freeze the server.
+performance:
+  max-teleports-per-second: 10   # 0 = no limit
+  max-queued-teleports: 200      # new requests cannot be accepted while the queue is this long
+  max-active-requests: 500       # new requests are refused when this many are waiting at once
+
 # Command descriptions and usage lines shown in /help.
 # Change them to fit your server. Colour codes with & are supported.
 # Remove a line to keep the built-in text. Aliases are fixed in plugin.yml.
@@ -127,3 +182,42 @@ commands:
   tpaforce:
     description: "Teleport to a player without requesting it"
     usage: "/<command> <player>"
+  tpfav:
+    description: "Manage your favorite players"
+    usage: "/<command> <player|list>"
+  tpblock:
+    description: "Block players from sending you requests"
+    usage: "/<command> <player|remove|list>"
+  tpfriends:
+    description: "Only your favorites can send you requests"
+    usage: "/<command>"
+  sethome:
+    description: "Save a home at your location"
+    usage: "/<command> [name]"
+  home:
+    description: "Teleport to one of your homes"
+    usage: "/<command> [name]"
+  delhome:
+    description: "Delete one of your homes"
+    usage: "/<command> <name>"
+  homes:
+    description: "List your homes"
+    usage: "/<command>"
+  setwarp:
+    description: "Create or move a warp"
+    usage: "/<command> <name>"
+  delwarp:
+    description: "Delete a warp"
+    usage: "/<command> <name>"
+  warp:
+    description: "Teleport to a warp"
+    usage: "/<command> [name]"
+  warps:
+    description: "List the warps"
+    usage: "/<command>"
+  setspawn:
+    description: "Set the spawn point"
+    usage: "/<command>"
+  spawn:
+    description: "Teleport to the spawn point"
+    usage: "/<command>"

@@ -5,7 +5,7 @@ api-version: 1.21
 folia-supported: true
 softdepend: [PlaceholderAPI, Vault, Essentials]
 author: MrKronick
-description: A beautiful TPA with support for &-codes, §-codes, MiniMessage, PlaceholderAPI, and Vault
+description: A winter-themed TPA with a teleport ritual, GUI, favorites, MiniMessage, PlaceholderAPI, Vault and EssentialsX support
 
 commands:
   tpa:
@@ -49,6 +49,16 @@ commands:
     usage: /<command> <player>
     permission: customtpa.force
     permission-message: Unknown command. Type /help for a list of commands.
+  tpfav:
+    description: Manage your favorite players
+    usage: /<command> <player|list>
+    aliases: [tpfavorite]
+  tpblock:
+    description: Block players from sending you requests
+    usage: /<command> <player|remove|list>
+  tpfriends:
+    description: Only your favorites can send you requests
+    usage: /<command>
 
 permissions:
   tpa.tpa:
@@ -99,3 +109,42 @@ permissions:
   customtpa.bypass.cost:
     description: Bypassing the teleportation fee
     default: false
+  customtpa.bypass.safe:
+    description: Teleporting even when the destination looks dangerous
+    default: op
+  customtpa.bypass.block:
+    description: Sending requests to players who blocked you or use friends-only mode
+    default: op
+  customtpa.favorites:
+    description: Use /tpfav and mark players as favorites in the menu
+    default: true
+  customtpa.block:
+    description: Use /tpblock
+    default: true
+  customtpa.friends:
+    description: Use /tpfriends
+    default: true
+  customtpa.home:
+    description: Use /home and /homes
+    default: true
+  customtpa.sethome:
+    description: Use /sethome and /delhome
+    default: true
+  customtpa.homes.unlimited:
+    description: Have an unlimited number of homes
+    default: op
+  customtpa.warp:
+    description: Use /warp and /warps
+    default: true
+  customtpa.warp.set:
+    description: Use /setwarp
+    default: op
+  customtpa.warp.delete:
+    description: Use /delwarp
+    default: op
+  customtpa.spawn:
+    description: Use /spawn
+    default: true
+  customtpa.spawn.set:
+    description: Use /setspawn
+    default: op
