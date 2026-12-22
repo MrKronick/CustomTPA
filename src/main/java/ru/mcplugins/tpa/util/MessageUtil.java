@@ -18,10 +18,12 @@ public final class MessageUtil {
         if (player == null || message == null) {
             return;
         }
-        BaseComponent[] components = SERIALIZER.serialize(message);
-        if (components.length == 0) {
+        BaseComponent[] plain = SERIALIZER.serialize(message);
+        if (plain.length == 0) {
             return;
         }
+        Component accent = TPAPlugin.getInstance().getTheme().accent();
+        BaseComponent[] components = accent == null ? plain : SERIALIZER.serialize(accent.append(message));
         TPAPlugin.getInstance().getPlatform().runEntity(player, () -> {
             if (player.isOnline()) {
                 player.spigot().sendMessage(components);

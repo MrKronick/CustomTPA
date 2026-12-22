@@ -133,6 +133,10 @@ public class RequestManager {
         return result;
     }
 
+    public int getActiveCount() {
+        return activeRequests.size();
+    }
+
     public int getIncomingCount(UUID target) {
         int count = 0;
         for (TPARequest request : activeRequests) {

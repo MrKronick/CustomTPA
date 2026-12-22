@@ -23,9 +23,10 @@ public class RequestService {
     private final EconomyManager economy;
     private final TeleportService teleports;
     private final Platform platform;
+    private final PlayerDataManager data;
 
     public RequestService(TPAPlugin plugin, RequestManager requests, ConfigManager config, StatsManager stats,
-                          EconomyManager economy, TeleportService teleports, Platform platform) {
+                          EconomyManager economy, TeleportService teleports, Platform platform, PlayerDataManager data) {
         this.plugin = plugin;
         this.requests = requests;
         this.config = config;
@@ -33,6 +34,7 @@ public class RequestService {
         this.economy = economy;
         this.teleports = teleports;
         this.platform = platform;
+        this.data = data;
     }
 
     public void send(Player player, String targetName, boolean here) {
@@ -54,6 +56,14 @@ public class RequestService {
         if (requests.isToggled(target.getUniqueId())) {
             MessageUtil.send(player, config.getMessage(player, "toggle-blocked"));
             return;
+        }
+        if (!player.hasPermission("customtpa.bypass.block")) {
+            UUID senderId = player.getUniqueId();
+            UUID targetId = target.getUniqueId();
+            if (data.isBlocked(targetId, senderId) || (data.isFriendsOnly(targetId) && !data.isFavorite(targetId, senderId))) {
+                MessageUtil.send(player, config.getMessage(player, "toggle-blocked"));
+                return;
+            }
         }
         if (!bypassWorlds && config.isWorldFiltered(target.getWorld().getName())) {
             MessageUtil.send(player, config.getMessage(player, "world-filtered-target"));
@@ -81,6 +91,11 @@ public class RequestService {
                 MessageUtil.send(player, config.formatReplace(player, null, "essentials-cooldown", "%seconds%", String.valueOf(wait)));
                 return;
             }
+        }
+
+        if (requests.getActiveCount() >= config.getMaxActiveRequests()) {
+            MessageUtil.send(player, config.getMessage(player, "requests-busy"));
+            return;
         }
 
         double paid = 0D;
@@ -127,6 +142,10 @@ public class RequestService {
     }
 
     public void accept(Player accepter, TPARequest request) {
+        if (teleports.isBusy()) {
+            MessageUtil.send(accepter, config.getMessage(accepter, "teleport-busy"));
+            return;
+        }
         Player requester = Bukkit.getPlayer(request.getSender());
         if (requester != null && requester.isOnline()) {
             long wait = teleports.essentialsCooldown(request.isHere() ? accepter : requester);
@@ -184,6 +203,18 @@ public class RequestService {
             MessageUtil.send(player, config.getMessage(player, "request-cancelled"));
         }
         return any;
+    }
+
+    public void dropIncoming(Player owner, UUID senderId) {
+        TPARequest request = requests.take(senderId, owner.getUniqueId());
+        if (request == null) {
+            return;
+        }
+        refund(request);
+        Player sender = Bukkit.getPlayer(senderId);
+        if (sender != null && sender.isOnline()) {
+            platform.runEntity(sender, () -> MessageUtil.send(sender, config.format(sender, owner, "request-cancelled")));
+        }
     }
 
     public void expire(TPARequest request) {

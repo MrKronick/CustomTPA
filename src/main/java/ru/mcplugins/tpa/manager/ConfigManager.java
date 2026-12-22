@@ -104,6 +104,12 @@ public class ConfigManager {
     private volatile Sound requestSound;
     private volatile Sound guiOpenSound;
     private volatile Particle teleportParticle;
+    private volatile Particle ritualParticle;
+    private volatile Particle winterParticle;
+    private volatile Particle classicParticle;
+    private volatile Sound arrivalSound;
+    private volatile Sound winterArrival;
+    private volatile Sound classicArrival;
 
     public ConfigManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -144,6 +150,15 @@ public class ConfigManager {
 
         String guiName = loaded.getString("gui-open-sound", "");
         guiOpenSound = guiName == null || guiName.isBlank() ? null : resolveSound(guiName);
+
+        winterParticle = resolveParticle("SNOWFLAKE");
+        classicParticle = resolveParticle("PORTAL");
+        winterArrival = resolveSound("BLOCK_AMETHYST_BLOCK_CHIME");
+        classicArrival = resolveSound("ENTITY_ENDERMAN_TELEPORT");
+        String ritualParticleName = loaded.getString("ritual.particle", "");
+        ritualParticle = ritualParticleName == null || ritualParticleName.isBlank() ? null : resolveParticle(ritualParticleName);
+        String arrivalName = loaded.getString("ritual.arrival-sound", "");
+        arrivalSound = arrivalName == null || arrivalName.isBlank() ? null : resolveSound(arrivalName);
 
         String particleName = loaded.getString("teleport-effects.particle", "PORTAL");
         teleportParticle = resolveParticle(particleName);
@@ -578,6 +593,128 @@ public class ConfigManager {
     public String getCommandSetting(String command, String field) {
         String value = config.getString("commands." + command + "." + field);
         return value == null || value.isBlank() ? null : value;
+    }
+
+    public boolean isHomesEnabled() {
+        return config.getBoolean("homes.enabled", false);
+    }
+
+    public int getHomesDefaultLimit() {
+        return Math.max(1, config.getInt("homes.default-limit", 3));
+    }
+
+    public int getHomesCooldown() {
+        return Math.max(0, config.getInt("homes.cooldown", 0));
+    }
+
+    public boolean isWarpsEnabled() {
+        return config.getBoolean("warps.enabled", false);
+    }
+
+    public int getWarpsCooldown() {
+        return Math.max(0, config.getInt("warps.cooldown", 0));
+    }
+
+    public boolean isPerWarpPermission() {
+        return config.getBoolean("warps.per-warp-permission", false);
+    }
+
+    public boolean isSpawnEnabled() {
+        return config.getBoolean("spawn.enabled", false);
+    }
+
+    public int getSpawnCooldown() {
+        return Math.max(0, config.getInt("spawn.cooldown", 0));
+    }
+
+    public boolean isSpawnPerWorld() {
+        return config.getBoolean("spawn.per-world", false);
+    }
+
+    public boolean isSpawnOnFirstJoin() {
+        return config.getBoolean("spawn.teleport-on-first-join", false);
+    }
+
+    public boolean isSpawnOnRespawn() {
+        return config.getBoolean("spawn.teleport-on-respawn", false);
+    }
+
+    public int getMaxTeleportsPerSecond() {
+        return Math.max(0, config.getInt("performance.max-teleports-per-second", 10));
+    }
+
+    public int getMaxQueuedTeleports() {
+        return Math.max(1, config.getInt("performance.max-queued-teleports", 200));
+    }
+
+    public int getMaxActiveRequests() {
+        return Math.max(1, config.getInt("performance.max-active-requests", 500));
+    }
+
+    public String getTheme() {
+        return config.getString("theme", "winter").toLowerCase(Locale.ROOT);
+    }
+
+    public boolean isRitualEnabled() {
+        return config.getBoolean("ritual.enabled", true);
+    }
+
+    public boolean isRitualBossBar() {
+        return config.getBoolean("ritual.bossbar", true);
+    }
+
+    public boolean isRitualSpiral() {
+        return config.getBoolean("ritual.spiral", true);
+    }
+
+    public boolean isRitualSounds() {
+        return config.getBoolean("ritual.sounds", true);
+    }
+
+    public boolean isRitualArrival() {
+        return config.getBoolean("ritual.arrival-burst", true);
+    }
+
+    public boolean isCancelOnDamage() {
+        return config.getBoolean("ritual.cancel-on-damage", true);
+    }
+
+    public Particle getRitualParticle(boolean winter) {
+        if (ritualParticle != null) {
+            return ritualParticle;
+        }
+        return winter ? winterParticle : classicParticle;
+    }
+
+    public Sound getArrivalSound(boolean winter) {
+        if (arrivalSound != null) {
+            return arrivalSound;
+        }
+        return winter ? winterArrival : classicArrival;
+    }
+
+    public String getSafeMode() {
+        return config.getString("safe-teleport.mode", "warn").toLowerCase(Locale.ROOT);
+    }
+
+    public int getSafeFallDistance() {
+        return Math.max(2, Math.min(64, config.getInt("safe-teleport.fall-distance", 8)));
+    }
+
+    public int getSafeMobRadius() {
+        return Math.max(2, Math.min(32, config.getInt("safe-teleport.mob-radius", 8)));
+    }
+
+    public int getSafeMobCount() {
+        return Math.max(0, config.getInt("safe-teleport.mob-count", 4));
+    }
+
+    public int getMaxFavorites() {
+        return Math.max(1, config.getInt("players.max-favorites", 30));
+    }
+
+    public int getMaxBlocked() {
+        return Math.max(1, config.getInt("players.max-blocked", 100));
     }
 
     public boolean isEssentialsSyncEnabled() {

@@ -6,10 +6,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import ru.mcplugins.tpa.manager.ConfigManager;
+import ru.mcplugins.tpa.manager.PlayerDataManager;
 import ru.mcplugins.tpa.manager.RequestManager;
 import ru.mcplugins.tpa.manager.RequestManager.TPARequest;
 import ru.mcplugins.tpa.manager.RequestService;
 import ru.mcplugins.tpa.util.MessageUtil;
+import ru.mcplugins.tpa.util.PlayerLookup;
 
 import java.util.UUID;
 
@@ -19,12 +21,14 @@ public class GUIListener implements Listener {
     private final RequestService service;
     private final ConfigManager config;
     private final GUIHandler gui;
+    private final PlayerDataManager data;
 
-    public GUIListener(RequestManager requests, RequestService service, ConfigManager config, GUIHandler gui) {
+    public GUIListener(RequestManager requests, RequestService service, ConfigManager config, GUIHandler gui, PlayerDataManager data) {
         this.requests = requests;
         this.service = service;
         this.config = config;
         this.gui = gui;
+        this.data = data;
     }
 
     @EventHandler
@@ -52,7 +56,11 @@ public class GUIListener implements Listener {
 
         UUID clickedSender = holder.senderAt(slot);
         if (clickedSender != null) {
-            holder.setSelected(clickedSender);
+            if (event.getClick().isRightClick()) {
+                toggleFavorite(player, clickedSender);
+            } else {
+                holder.setSelected(clickedSender);
+            }
             gui.refresh(player, holder);
             return;
         }
@@ -65,6 +73,19 @@ public class GUIListener implements Listener {
             gui.refresh(player, holder);
         } else if (slot == GUIHandler.cancelSlot(size)) {
             handleCancel(player, holder);
+        }
+    }
+
+    private void toggleFavorite(Player player, UUID other) {
+        UUID owner = player.getUniqueId();
+        String name = config.escape(PlayerLookup.nameOf(other));
+        if (data.isFavorite(owner, other)) {
+            data.removeFavorite(owner, other);
+            MessageUtil.send(player, config.formatReplace(player, null, "fav-removed", "%player%", name));
+        } else if (data.addFavorite(owner, other, config.getMaxFavorites())) {
+            MessageUtil.send(player, config.formatReplace(player, null, "fav-added", "%player%", name));
+        } else {
+            MessageUtil.send(player, config.formatReplace(player, null, "fav-limit", "%limit%", String.valueOf(config.getMaxFavorites())));
         }
     }
 

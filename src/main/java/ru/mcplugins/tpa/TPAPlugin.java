@@ -3,6 +3,7 @@ package ru.mcplugins.tpa;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -13,6 +14,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import ru.mcplugins.tpa.commands.CustomTPACommand;
+import ru.mcplugins.tpa.commands.FeatureCommand;
+import ru.mcplugins.tpa.commands.LocationCommands;
 import ru.mcplugins.tpa.commands.StatsCommand;
 import ru.mcplugins.tpa.commands.TPAAutoCommand;
 import ru.mcplugins.tpa.commands.TPABackCommand;
@@ -20,18 +23,27 @@ import ru.mcplugins.tpa.commands.TPACancelCommand;
 import ru.mcplugins.tpa.commands.TPACommand;
 import ru.mcplugins.tpa.commands.TPADenyCommand;
 import ru.mcplugins.tpa.commands.TPAForceCommand;
+import ru.mcplugins.tpa.commands.TPFriendsCommand;
+import ru.mcplugins.tpa.commands.TPListCommand;
 import ru.mcplugins.tpa.commands.TPAHereCommand;
 import ru.mcplugins.tpa.commands.TPAToggleCommand;
 import ru.mcplugins.tpa.commands.TPAcceptCommand;
 import ru.mcplugins.tpa.gui.GUIHandler;
 import ru.mcplugins.tpa.gui.GUIListener;
 import ru.mcplugins.tpa.manager.ConfigManager;
+import ru.mcplugins.tpa.manager.DamageListener;
+import ru.mcplugins.tpa.manager.PlayerDataManager;
+import ru.mcplugins.tpa.manager.ThemeManager;
 import ru.mcplugins.tpa.manager.EconomyManager;
+import ru.mcplugins.tpa.manager.HomeManager;
 import ru.mcplugins.tpa.manager.RequestManager;
 import ru.mcplugins.tpa.manager.RequestService;
+import ru.mcplugins.tpa.manager.SpawnListener;
+import ru.mcplugins.tpa.manager.SpawnManager;
 import ru.mcplugins.tpa.manager.StatsManager;
 import ru.mcplugins.tpa.manager.TeleportService;
 import ru.mcplugins.tpa.manager.UpdateChecker;
+import ru.mcplugins.tpa.manager.WarpManager;
 import ru.mcplugins.tpa.placeholder.TPAExpansion;
 import ru.mcplugins.tpa.platform.Platform;
 import ru.mcplugins.tpa.platform.Platforms;
@@ -41,6 +53,7 @@ import ru.mcplugins.tpa.util.RequestLogger;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -49,7 +62,7 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
 
     private static final String[] COMMAND_NAMES = {
             "tpa", "tpahere", "tpaccept", "tpadeny", "tpcancel", "tpatoggle",
-            "customtpa", "tpaauto", "tpastats", "tpaback", "tpaforce"
+            "customtpa", "tpaauto", "tpastats", "tpaback", "tpaforce", "tpfav", "tpblock", "tpfriends"
     };
 
     private static TPAPlugin instance;
@@ -65,6 +78,11 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
     private RequestService requestService;
     private UpdateChecker updateChecker;
     private GUIHandler guiHandler;
+    private ThemeManager theme;
+    private PlayerDataManager playerData;
+    private HomeManager homeManager;
+    private WarpManager warpManager;
+    private SpawnManager spawnManager;
     private volatile RequestLogger requestLogger;
     private volatile EssentialsBridge essentials;
     private File knownPlayersFile;
@@ -83,23 +101,31 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
 
         configManager = new ConfigManager(this);
         statsManager = new StatsManager(this);
+        theme = new ThemeManager(configManager);
+        playerData = new PlayerDataManager(this);
+        homeManager = new HomeManager(this, configManager);
+        warpManager = new WarpManager(this);
+        spawnManager = new SpawnManager(this, configManager);
         economyManager = new EconomyManager(this, !platform.isFolia());
         requestManager = new RequestManager(this);
-        teleportService = new TeleportService(this, configManager, statsManager, platform);
-        requestService = new RequestService(this, requestManager, configManager, statsManager, economyManager, teleportService, platform);
+        teleportService = new TeleportService(this, configManager, statsManager, platform, theme);
+        requestService = new RequestService(this, requestManager, configManager, statsManager, economyManager, teleportService, platform, playerData);
         updateChecker = new UpdateChecker(this, "customtpa");
-        guiHandler = new GUIHandler(requestManager, configManager);
+        guiHandler = new GUIHandler(requestManager, configManager, platform, playerData, theme);
 
         setupRequestLogger();
         setupEssentials();
         loadKnownPlayers();
 
         registerCommands();
+        registerLocationFeatures();
         applyCommandSettings();
-        getServer().getPluginManager().registerEvents(new GUIListener(requestManager, requestService, configManager, guiHandler), this);
+        getServer().getPluginManager().registerEvents(new GUIListener(requestManager, requestService, configManager, guiHandler, playerData), this);
+        getServer().getPluginManager().registerEvents(new DamageListener(teleportService, configManager), this);
         getServer().getPluginManager().registerEvents(this, this);
 
         requestManager.start(requestService::expire);
+        teleportService.start();
 
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new TPAExpansion(this, requestManager).register();
@@ -129,6 +155,9 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         }
         if (requestManager != null) {
             requestManager.stop();
+        }
+        if (teleportService != null) {
+            teleportService.stop();
         }
         if (requestService != null) {
             requestService.shutdown();
@@ -226,6 +255,18 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         if (statsManager != null) {
             statsManager.save();
         }
+        if (playerData != null) {
+            playerData.save();
+        }
+        if (homeManager != null) {
+            homeManager.save();
+        }
+        if (warpManager != null) {
+            warpManager.save();
+        }
+        if (spawnManager != null) {
+            spawnManager.save();
+        }
         if (knownPlayersFile == null) {
             return;
         }
@@ -271,6 +312,36 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    private void registerLocationFeatures() {
+        boolean homes = configManager.isHomesEnabled();
+        boolean warps = configManager.isWarpsEnabled();
+        boolean spawn = configManager.isSpawnEnabled();
+        if (!homes && !warps && !spawn) {
+            return;
+        }
+        CommandMap map = commandMap();
+        if (map == null) {
+            getLogger().warning("Homes, warps and spawn need the server command map, which is not available here.");
+            return;
+        }
+        for (FeatureCommand command : LocationCommands.create(configManager, homeManager, warpManager, spawnManager, teleportService)) {
+            map.register("customtpa", command);
+        }
+        if (spawn) {
+            getServer().getPluginManager().registerEvents(new SpawnListener(configManager, spawnManager, platform), this);
+        }
+        getLogger().info("Enabled: " + (homes ? "homes " : "") + (warps ? "warps " : "") + (spawn ? "spawn" : ""));
+    }
+
+    private CommandMap commandMap() {
+        try {
+            Method method = getServer().getClass().getMethod("getCommandMap");
+            return (CommandMap) method.invoke(getServer());
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            return null;
+        }
+    }
+
     private void registerCommands() {
         register("tpa", new TPACommand(configManager, requestService, guiHandler));
         register("tpahere", new TPAHereCommand(configManager, requestService));
@@ -283,6 +354,9 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         register("tpastats", new StatsCommand(configManager, statsManager));
         register("tpaback", new TPABackCommand(configManager, teleportService));
         register("tpaforce", new TPAForceCommand(configManager, teleportService));
+        register("tpfav", new TPListCommand(TPListCommand.Kind.FAVORITES, configManager, playerData, requestService));
+        register("tpblock", new TPListCommand(TPListCommand.Kind.BLOCKED, configManager, playerData, requestService));
+        register("tpfriends", new TPFriendsCommand(configManager, playerData));
     }
 
     private void printLogo() {
@@ -336,6 +410,10 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
 
     public ConfigManager getConfigManager() {
         return configManager;
+    }
+
+    public ThemeManager getTheme() {
+        return theme;
     }
 
     public StatsManager getStatsManager() {
