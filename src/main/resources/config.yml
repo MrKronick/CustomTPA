@@ -1,0 +1,237 @@
+# CustomTPA Configuration
+
+# Checking for updates (true / false)
+update-checker: true
+request-timeout: 120          # request lifetime in seconds
+cooldown: 10                  # cooldown between requests (0 = disabled)
+delay: 3                      # delay before teleportation after acceptance (0 = instant)
+
+# Visual theme: winter, classic or auto (winter from December to February)
+# winter - snowflake accents in chat, icy menu frame, snow particles and a white boss bar
+# classic - the plain look of earlier versions
+theme: winter
+
+# The teleport ritual: what the player sees during the delay and on arrival
+ritual:
+  enabled: true
+  bossbar: true               # progress bar with the countdown (otherwise the action bar is used)
+  spiral: true                # particles spiralling around the player
+  sounds: true                # countdown sound with a rising pitch
+  arrival-burst: true         # particles and a sound at the destination
+  cancel-on-damage: true      # taking damage cancels the teleport
+  particle: ""                # empty = the theme default (SNOWFLAKE for winter, PORTAL for classic)
+  arrival-sound: ""           # empty = the theme default
+
+# Warn about (or stop) teleports to a dangerous place: lava, the void, a long fall, hostile mobs
+safe-teleport:
+  mode: warn                  # off, warn or block
+  fall-distance: 8            # blocks without ground below that count as a long fall
+  mob-radius: 8
+  mob-count: 4                # hostile mobs nearby that count as dangerous (0 = ignore mobs)
+
+# Favorites and blocked players (/tpfav, /tpblock, /tpfriends)
+players:
+  max-favorites: 30
+  max-blocked: 100
+
+# Homes, warps and spawn. Everything is disabled by default and each part is switched on
+# separately. A server restart is needed after changing these switches.
+# The commands are only registered when a part is enabled, so they do not clash with other plugins.
+# Teleports use the same delay, queue, ritual, world filter and safe teleport as /tpa.
+homes:
+  enabled: false
+  default-limit: 3            # homes per player; raise it with customtpa.homes.limit.<number>
+  cooldown: 0                 # seconds between /home uses (0 = none)
+warps:
+  enabled: false
+  cooldown: 0
+  per-warp-permission: false  # true = every warp needs customtpa.warp.use.<name>
+spawn:
+  enabled: false
+  cooldown: 0
+  per-world: false            # true = one spawn point for every world
+  teleport-on-first-join: false
+  teleport-on-respawn: false  # only when the player has no bed or respawn anchor
+
+# Countdown Sound (enum-style name such as BLOCK_AMETHYST_BLOCK_CHIME,
+# or a namespaced key such as minecraft:block.note_block.pling)
+countdown-sound: "BLOCK_AMETHYST_BLOCK_CHIME"
+
+# Sound when receiving a request (played to the person who received the request)
+request-sound:
+  enabled: true
+  sound: "BLOCK_NOTE_BLOCK_PLING"
+
+# Sound when opening GUI (leave blank to disable)
+gui-open-sound: "BLOCK_NOTE_BLOCK_PLING"
+
+# Daily request limit (0 = unlimited)
+daily-limit: 0
+
+# World filtering mode
+# "blacklist" - only the specified worlds are prohibited
+# "whitelist" - only the specified worlds are allowed
+# An empty list disables filtering in both modes.
+world-filter-mode: "blacklist"
+
+# List of worlds to filter (checked when sending a request and again when teleporting)
+world-filter-list:
+  - "arena"
+  - "event_world"
+  - "minigame"
+
+# Warm Welcome
+warm-welcome:
+  enabled: false
+
+# Visual effects during teleportation
+teleport-effects:
+  enabled: false
+  particle: "PORTAL"          # Particle type (for example, PORTAL, END_ROD, WITCH, ENCHANT)
+  count: 30                   # Number of particles
+
+# Request history (logging)
+# Files are written as <name>-YYYY-MM-DD.<ext> inside the plugin folder.
+request-logging:
+  enabled: false
+  file: "tpa.log"
+
+# TPA Back (return to place after teleportation)
+tpa-back:
+  enabled: false
+
+# Force TPA (customtpa.force right)
+force-tpa:
+  enabled: false
+  notify-target: true         # tell the player that an admin teleported to them
+
+# Log files older than this many days are deleted automatically
+max-log-days: 7
+
+# Cost of sending a request (0 = free, requires Vault, not available on Folia)
+tpa-cost: 0
+tpahere-cost: 0
+
+# Give the money back when a request is denied, cancelled or expires
+refund-on-cancel: true
+
+# Allow /tpaauto to accept /tpahere requests automatically.
+# Disabled by default: otherwise anyone can pull an auto-accepting player to them.
+auto-accept-tpahere: false
+
+# Overwrite bundled language files when the plugin is updated.
+# false = only new keys are added, your edits are kept.
+# true  = files are replaced, the old ones are saved as *.bak
+lang-overwrite-on-update: false
+
+# Share the teleport cooldown with EssentialsX (needs the EssentialsX plugin, not available on Folia).
+# EssentialsX keeps one "teleport-cooldown" for all of its teleports. With this option CustomTPA
+# uses that same timer, so the two plugins cannot be used to bypass each other's cooldown.
+# The request cooldown ("cooldown" above) is separate and stays CustomTPA's own.
+essentialsx-sync:
+  enabled: false
+  # Block TPA teleports while the EssentialsX teleport cooldown of the player is still running
+  respect-essentials-cooldown: true
+  # Start the EssentialsX teleport cooldown after every successful CustomTPA teleport
+  update-essentials-cooldown: true
+
+# Where player data is saved (homes, warps, spawn, favorites, block lists, statistics).
+# yaml (default), sqlite, h2, mysql or postgresql. A server restart is needed after changes.
+# Existing .yml files are imported once into an empty database and renamed to .yml.imported.
+# Data is not synchronised live between servers: give each server its own table-prefix.
+storage:
+  type: yaml
+  host: localhost
+  port: 3306                     # 3306 for mysql, 5432 for postgresql
+  database: customtpa            # the database must already exist
+  username: root
+  password: ""
+  table-prefix: customtpa_
+  parameters: ""                 # extra JDBC options, for example sslMode=require
+
+# Protection against mass teleports and request floods.
+# Accepted teleports go through a queue and are executed at a limited speed, so
+# dozens of players teleporting at the same moment cannot freeze the server.
+performance:
+  max-teleports-per-second: 10   # 0 = no limit
+  max-queued-teleports: 200      # new requests cannot be accepted while the queue is this long
+  max-active-requests: 500       # new requests are refused when this many are waiting at once
+
+# Command descriptions and usage lines shown in /help.
+# Change them to fit your server. Colour codes with & are supported.
+# Remove a line to keep the built-in text. Aliases are fixed in plugin.yml.
+# New texts are applied on startup; after /ctpa reload they show up in /help
+# only once the server has been restarted.
+commands:
+  tpa:
+    description: "Send a teleportation request"
+    usage: "/<command> <player>"
+  tpahere:
+    description: "Invite a player to your place"
+    usage: "/<command> <player>"
+  tpaccept:
+    description: "Accept a teleport request"
+    usage: "/<command> [player]"
+  tpadeny:
+    description: "Deny a teleport request"
+    usage: "/<command> [player]"
+  tpcancel:
+    description: "Cancel your outgoing request"
+    usage: "/<command>"
+  tpatoggle:
+    description: "Turn on/off receiving requests"
+    usage: "/<command>"
+  customtpa:
+    description: "CustomTPA configuration reload command"
+    usage: "/<command> reload"
+  tpaauto:
+    description: "Turn on/off auto-accept requests"
+    usage: "/<command>"
+  tpastats:
+    description: "Show your request statistics"
+    usage: "/<command>"
+  tpaback:
+    description: "Return to the place before teleportation"
+    usage: "/<command>"
+  tpaforce:
+    description: "Teleport to a player without requesting it"
+    usage: "/<command> <player>"
+  tpfav:
+    description: "Manage your favorite players"
+    usage: "/<command> <player|list>"
+  tpblock:
+    description: "Block players from sending you requests"
+    usage: "/<command> <player|remove|list>"
+  tpfriends:
+    description: "Only your favorites can send you requests"
+    usage: "/<command>"
+  sethome:
+    description: "Save a home at your location"
+    usage: "/<command> [name]"
+  home:
+    description: "Teleport to one of your homes"
+    usage: "/<command> [name]"
+  delhome:
+    description: "Delete one of your homes"
+    usage: "/<command> <name>"
+  homes:
+    description: "List your homes"
+    usage: "/<command>"
+  setwarp:
+    description: "Create or move a warp"
+    usage: "/<command> <name>"
+  delwarp:
+    description: "Delete a warp"
+    usage: "/<command> <name>"
+  warp:
+    description: "Teleport to a warp"
+    usage: "/<command> [name]"
+  warps:
+    description: "List the warps"
+    usage: "/<command>"
+  setspawn:
+    description: "Set the spawn point"
+    usage: "/<command>"
+  spawn:
+    description: "Teleport to the spawn point"
+    usage: "/<command>"
