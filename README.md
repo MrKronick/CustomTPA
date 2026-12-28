@@ -1,12 +1,55 @@
 # 🌐 CustomTPA – Modern Teleport Requests
 
-![Servers](https://img.shields.io/bstats/servers/32220?label=Servers&style=flat-square)
-![Players](https://img.shields.io/bstats/players/32220?label=Players&style=flat-square)
-![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
+![Version](https://img.shields.io/modrinth/v/customtpa?label=Version&style=flat-square) ![Downloads](https://img.shields.io/modrinth/dt/customtpa?label=Modrinth%20downloads&style=flat-square) ![GitHub downloads](https://img.shields.io/github/downloads/MrKronick/CustomTPA/total?label=GitHub%20downloads&style=flat-square) ![Servers](https://img.shields.io/bstats/servers/32220?label=Servers&style=flat-square) ![Players](https://img.shields.io/bstats/players/32220?label=Players&style=flat-square) ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B-brightgreen?style=flat-square) ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square) ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
 
 A winter-themed TPA plugin for Paper, Purpur, Folia, Spigot & Bukkit with 75 languages, GUI, chat buttons, auto‑accept, Vault economy, world filtering, TPA Back, Force TPA and MiniMessage formatting.
 
 I built CustomTPA to make teleporting between players simple and nice to look at. Version 3.0.0 is the Winter Update: a snowy look, a teleport ritual, favorites and a block list, safer teleports, optional homes, warps and spawn, and protection from mass teleports.
+
+## 📊 At a glance
+
+| | |
+|---|---|
+| Latest version | 3.1.1 |
+| Server software | Paper, Purpur, Folia, Spigot, Bukkit (one JAR) |
+| Minecraft / Java | 1.21+ / Java 21 |
+| Price and license | Free, open source, GPL-3.0 |
+| Storage | YAML (default), SQLite, H2, MySQL, PostgreSQL |
+| Languages | 75 language files, 34 of them fully translated |
+| Optional integrations | Vault, PlaceholderAPI, LuckPerms, EssentialsX |
+
+## 🆕 New in 3.1
+
+- `force-language`: one language for everyone, whatever the game client uses.
+- SQLite, H2, MySQL and PostgreSQL storage for player data.
+- All messages translated in 34 languages; missing translation files are back.
+
+## 📦 Installation
+
+1. Put the JAR into the `plugins` folder.
+2. Start the server. I generate `config.yml` and the language files for you.
+3. Change what you need in `config.yml`.
+4. Run `/customtpa reload`. Storage settings and homes, warps or spawn need a restart.
+
+## 🗄️ Storage
+
+By default data is saved in YAML files. To use a database, set `storage.type` to `sqlite`, `h2`, `mysql` or `postgresql` and restart. Existing files are imported once into an empty database. Data is not synchronised live between servers, so give each server its own `table-prefix`. H2 and PostgreSQL drivers are downloaded on first start.
+
+## ❓ FAQ
+
+**Do I need a database?**  
+No. YAML works out of the box.
+
+**Can everyone see the same language?**  
+Yes, set `force-language`, for example `force-language: "de"`.
+
+**Do I need different JARs for Paper and Folia?**  
+No, one JAR works on all supported cores.
+
+**Does economy work on Folia?**  
+No, Vault economy features are not available on Folia.
+
+---
 
 ## 🖥️ Compatibility
 
@@ -25,7 +68,7 @@ Vault economy features are not available on Folia.
 - 🛡️ **Safe Teleport** – warns about or blocks lava, the void, long falls and hostile mobs
 - 🏠 **Homes, Warps & Spawn** – optional, disabled by default, each part has its own switch
 - 🚦 **Mass Teleport Protection** – teleport queue and request limits
-- 🌍 **75 Languages** – automatic per‑player language detection; missing keys fall back to English
+- 🌍 **75 Language Files** – automatic per‑player language detection; missing keys fall back to English
 - 💰 **Vault Economy** – configurable cost for `/tpa` and `/tpahere`, with automatic refund when a request is denied, cancelled or expires
 - ⚡ **Auto‑Accept** – `/tpaauto` accepts incoming `/tpa` requests; `/tpahere` auto‑accept is optional and off by default
 - 🖼️ **GUI** – `/tpa gui` request menu with player heads and control buttons
@@ -143,3 +186,9 @@ Released under the GNU General Public License v3.0. See [LICENSE](LICENSE).
 
 **MrKronick**  
 Bug reports & suggestions: Discord `mrkronick`
+
+---
+
+## 📈 Servers using CustomTPA
+
+[![bStats graph](https://bstats.org/signatures/bukkit/CustomTPA.svg)](https://bstats.org/plugin/bukkit/CustomTPA/32220)
