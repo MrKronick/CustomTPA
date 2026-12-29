@@ -97,4 +97,23 @@ public class FoliaPlatform implements Platform {
     public CompletableFuture<Boolean> teleport(Player player, Location location) {
         return player.teleportAsync(location);
     }
+
+    @Override
+    public <T> CompletableFuture<T> callLocation(Location location, Supplier<T> supplier) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        location.getWorld().getChunkAtAsync(location.getBlockX() >> 4, location.getBlockZ() >> 4).whenComplete((chunk, error) -> {
+            if (error != null) {
+                future.completeExceptionally(error);
+                return;
+            }
+            Bukkit.getRegionScheduler().execute(plugin, location, () -> {
+                try {
+                    future.complete(supplier.get());
+                } catch (Throwable t) {
+                    future.completeExceptionally(t);
+                }
+            });
+        });
+        return future;
+    }
 }

@@ -25,6 +25,8 @@ public interface Platform {
 
     CompletableFuture<Boolean> teleport(Player player, Location location);
 
+    <T> CompletableFuture<T> callLocation(Location location, Supplier<T> supplier);
+
     interface Task {
         void cancel();
     }

@@ -40,20 +40,26 @@ public final class SafetyChecker {
         if (!ground) {
             return "fall";
         }
+        return tooManyMobs(world, location, config) ? "mobs" : null;
+    }
+
+    private static boolean tooManyMobs(World world, Location location, ConfigManager config) {
         int limit = config.getSafeMobCount();
-        if (limit > 0) {
-            double radius = config.getSafeMobRadius();
-            int mobs = 0;
+        if (limit <= 0) {
+            return false;
+        }
+        double radius = config.getSafeMobRadius();
+        int mobs = 0;
+        try {
             for (Entity entity : world.getNearbyEntities(location, radius, radius, radius)) {
                 if (entity instanceof Monster) {
                     mobs++;
                 }
             }
-            if (mobs >= limit) {
-                return "mobs";
-            }
+        } catch (IllegalStateException e) {
+            return false;
         }
-        return null;
+        return mobs >= limit;
     }
 
     private static boolean isHot(Material material) {

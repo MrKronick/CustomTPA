@@ -3,9 +3,12 @@ package ru.mcplugins.tpa.storage;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
+import ru.mcplugins.tpa.util.YamlFiles;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.PreparedStatement;
@@ -57,8 +60,14 @@ public class SqlStore implements DataStore {
         try {
             Map<String, String> rows = read(name);
             File file = new File(folder, name + ".yml");
-            if (rows.isEmpty() && file.exists()) {
-                return importFile(name, file);
+            File restored = new File(folder, "backup/" + name + ".restored");
+            if (file.exists() && (rows.isEmpty() || restored.exists())) {
+                YamlConfiguration imported = importFile(name, file, rows);
+                restored.delete();
+                return imported;
+            }
+            if (file.exists()) {
+                logger.warning(file.getName() + " is ignored because the database already has data.");
             }
             YamlConfiguration data = new YamlConfiguration();
             for (Map.Entry<String, String> row : rows.entrySet()) {
@@ -72,25 +81,27 @@ public class SqlStore implements DataStore {
                 }
             }
             snapshots.put(name, rows);
+            backup(name, data);
             return data;
         } catch (SQLException | InvalidConfigurationException e) {
             throw new IllegalStateException("Could not load " + name + " from the database: " + e.getMessage(), e);
         }
     }
 
-    private YamlConfiguration importFile(String name, File file) {
+    private YamlConfiguration importFile(String name, File file, Map<String, String> rows) {
         YamlConfiguration data = new YamlConfiguration();
         try {
             data.load(file);
-            snapshots.put(name, new HashMap<>());
+            snapshots.put(name, rows);
             save(name, data);
         } catch (IOException | InvalidConfigurationException e) {
             throw new IllegalStateException("Could not import " + file.getName() + ": " + e.getMessage(), e);
         }
-        if (file.renameTo(new File(folder, file.getName() + ".imported"))) {
+        try {
+            Files.move(file.toPath(), new File(folder, file.getName() + ".imported").toPath(), StandardCopyOption.REPLACE_EXISTING);
             logger.info(file.getName() + " was imported into the database.");
-        } else {
-            logger.warning(file.getName() + " was imported, but could not be renamed.");
+        } catch (IOException e) {
+            logger.warning(file.getName() + " was imported, but could not be renamed: " + e.getMessage());
         }
         return data;
     }
@@ -154,6 +165,17 @@ public class SqlStore implements DataStore {
             throw new IOException(e.getMessage(), e);
         }
         snapshots.put(name, current);
+        backup(name, data);
+    }
+
+    private void backup(String name, YamlConfiguration data) {
+        File target = new File(folder, "backup/" + name + ".yml");
+        try {
+            Files.createDirectories(target.getParentFile().toPath());
+            YamlFiles.save(data, target);
+        } catch (IOException e) {
+            logger.warning("Could not write the backup of " + name + ": " + e.getMessage());
+        }
     }
 
     private static void remove(PreparedStatement delete, String name, String key) throws SQLException {

@@ -7,6 +7,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import ru.mcplugins.tpa.TPAPlugin;
 import ru.mcplugins.tpa.manager.ConfigManager;
+import ru.mcplugins.tpa.manager.EssentialsImport;
 import ru.mcplugins.tpa.util.MessageUtil;
 
 import java.util.ArrayList;
@@ -16,10 +17,12 @@ public class CustomTPACommand implements CommandExecutor, TabCompleter {
 
     private final TPAPlugin plugin;
     private final ConfigManager config;
+    private final EssentialsImport essentials;
 
-    public CustomTPACommand(TPAPlugin plugin, ConfigManager config) {
+    public CustomTPACommand(TPAPlugin plugin, ConfigManager config, EssentialsImport essentials) {
         this.plugin = plugin;
         this.config = config;
+        this.essentials = essentials;
     }
 
     @Override
@@ -42,6 +45,18 @@ public class CustomTPACommand implements CommandExecutor, TabCompleter {
             }
             return true;
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("import") && args[1].equalsIgnoreCase("essentials")) {
+            if (!sender.hasPermission("customtpa.import")) {
+                if (sender instanceof Player player) {
+                    MessageUtil.send(player, config.getMessage(player, "no-permission"));
+                } else {
+                    sender.sendMessage("No permission.");
+                }
+                return true;
+            }
+            essentials.start(sender);
+            return true;
+        }
         if (args[0].equalsIgnoreCase("reload")) {
             config.reload();
             plugin.onConfigReloaded();
@@ -54,9 +69,9 @@ public class CustomTPACommand implements CommandExecutor, TabCompleter {
         }
         if (sender instanceof Player player) {
             MessageUtil.send(player, config.getMessage(player, "prefix")
-                    .append(net.kyori.adventure.text.Component.text("Usage: /ctpa reload")));
+                    .append(net.kyori.adventure.text.Component.text("Usage: /ctpa reload, /ctpa import essentials")));
         } else {
-            sender.sendMessage("[TPA] Usage: /ctpa reload");
+            sender.sendMessage("[TPA] Usage: /ctpa reload, /ctpa import essentials");
         }
         return true;
     }
@@ -66,6 +81,12 @@ public class CustomTPACommand implements CommandExecutor, TabCompleter {
         List<String> completions = new ArrayList<>();
         if (args.length == 1 && sender.hasPermission("customtpa.reload") && "reload".startsWith(args[0].toLowerCase())) {
             completions.add("reload");
+        }
+        if (args.length == 1 && sender.hasPermission("customtpa.import") && "import".startsWith(args[0].toLowerCase())) {
+            completions.add("import");
+        }
+        if (args.length == 2 && sender.hasPermission("customtpa.import") && args[0].equalsIgnoreCase("import")) {
+            completions.add("essentials");
         }
         return completions;
     }

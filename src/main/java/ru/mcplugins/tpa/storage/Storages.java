@@ -18,7 +18,7 @@ public final class Storages {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File(folder, "config.yml"));
         String type = config.getString("storage.type", "yaml").trim().toLowerCase(Locale.ROOT);
         if (type.equals("yaml")) {
-            return new YamlStore(folder);
+            return new YamlStore(folder, logger);
         }
         String host = config.getString("storage.host", "localhost");
         String database = config.getString("storage.database", "customtpa");

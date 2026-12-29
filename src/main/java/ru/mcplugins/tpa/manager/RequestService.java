@@ -44,6 +44,10 @@ public class RequestService {
             return;
         }
 
+        if (teleports.blockedByCombat(player)) {
+            return;
+        }
+
         Player target = Bukkit.getPlayerExact(targetName);
         if (target == null || !target.isOnline() || !player.canSee(target)) {
             MessageUtil.send(player, config.getMessage(player, "player-offline"));
@@ -132,7 +136,7 @@ public class RequestService {
         if (autoAccept) {
             if (requests.take(request.getSender(), request.getTarget()) != null) {
                 plugin.logRequest(target.getName() + " auto-accepted request from " + player.getName());
-                teleports.accept(player, target, here);
+                teleports.accept(player, target, here, () -> refund(request));
             }
             return;
         }
@@ -154,6 +158,10 @@ public class RequestService {
                 return;
             }
         }
+        Player moving = request.isHere() ? accepter : requester;
+        if (moving != null && moving.equals(accepter) && teleports.blockedByCombat(accepter)) {
+            return;
+        }
         if (requests.take(request.getSender(), request.getTarget()) == null) {
             MessageUtil.send(accepter, config.getMessage(accepter, "request-inactive"));
             return;
@@ -165,7 +173,7 @@ public class RequestService {
             return;
         }
         plugin.logRequest(accepter.getName() + " accepted TPA from " + sender.getName());
-        teleports.accept(sender, accepter, request.isHere());
+        teleports.accept(sender, accepter, request.isHere(), () -> refund(request));
     }
 
     public void deny(Player denier, TPARequest request) {

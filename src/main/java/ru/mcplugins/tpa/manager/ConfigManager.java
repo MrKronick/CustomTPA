@@ -93,7 +93,7 @@ public class ConfigManager {
     private final Map<UUID, String> playerLanguages = new ConcurrentHashMap<>();
     private final Set<String> warnedPlaceholders = ConcurrentHashMap.newKeySet();
     private volatile Map<String, FileConfiguration> languageCache = new HashMap<>();
-    private volatile Map<String, FileConfiguration> extraCache = new HashMap<>();
+    private volatile String forcedLanguage;
     private volatile FileConfiguration embeddedEnglish = new YamlConfiguration();
 
     private volatile FileConfiguration config;
@@ -294,21 +294,24 @@ public class ConfigManager {
         if (!loaded.containsKey("en")) {
             plugin.getLogger().warning("English language file not found, using bundled defaults.");
         }
-        Map<String, FileConfiguration> extras = new HashMap<>();
-        for (String code : loaded.keySet()) {
-            try (InputStream in = plugin.getResource("lang-extra/messages_" + code + ".yml")) {
-                if (in == null) {
-                    continue;
-                }
-                try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                    extras.put(code, YamlConfiguration.loadConfiguration(reader));
-                }
-            } catch (IOException e) {
-                plugin.getLogger().warning("Could not read bundled translations for " + code + ": " + e.getMessage());
-            }
-        }
-        extraCache = extras;
         languageCache = loaded;
+        applyForcedLanguage();
+    }
+
+    private void applyForcedLanguage() {
+        String value = config.getString("force-language", "").trim();
+        if (value.isEmpty()) {
+            forcedLanguage = null;
+            return;
+        }
+        String code = resolveLanguage(value);
+        String wanted = value.toLowerCase(Locale.ROOT).replace('-', '_');
+        if (code.equals("en") && !wanted.startsWith("en")) {
+            plugin.getLogger().warning("Unknown force-language in config.yml: " + value + ". Player locales are used instead.");
+            forcedLanguage = null;
+            return;
+        }
+        forcedLanguage = code;
     }
 
     private String resolveLanguage(String locale) {
@@ -339,17 +342,13 @@ public class ConfigManager {
 
     private String lookup(Player player, String key) {
         Map<String, FileConfiguration> cache = languageCache;
-        String code = player == null ? "en" : playerLanguages.getOrDefault(player.getUniqueId(), "en");
+        String code = forcedLanguage;
+        if (code == null) {
+            code = player == null ? "en" : playerLanguages.getOrDefault(player.getUniqueId(), "en");
+        }
         FileConfiguration selected = cache.get(code);
         if (selected != null) {
             String value = selected.getString(key);
-            if (value != null) {
-                return value;
-            }
-        }
-        FileConfiguration extra = extraCache.get(code);
-        if (extra != null) {
-            String value = extra.getString(key);
             if (value != null) {
                 return value;
             }
@@ -645,6 +644,22 @@ public class ConfigManager {
 
     public int getMaxQueuedTeleports() {
         return Math.max(1, config.getInt("performance.max-queued-teleports", 200));
+    }
+
+    public net.kyori.adventure.text.Component parse(String raw) {
+        return miniMessage.deserialize(convertLegacyToMiniMessage(raw));
+    }
+
+    public boolean isCombatEnabled() {
+        return config.getBoolean("combat.enabled", false);
+    }
+
+    public int getCombatSeconds() {
+        return Math.max(1, config.getInt("combat.duration", 15));
+    }
+
+    public boolean isCombatMobsEnabled() {
+        return config.getBoolean("combat.include-mobs", false);
     }
 
     public int getMaxActiveRequests() {

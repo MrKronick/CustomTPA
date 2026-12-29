@@ -33,7 +33,10 @@ import ru.mcplugins.tpa.commands.TPAcceptCommand;
 import ru.mcplugins.tpa.gui.GUIHandler;
 import ru.mcplugins.tpa.gui.GUIListener;
 import ru.mcplugins.tpa.manager.ConfigManager;
+import ru.mcplugins.tpa.manager.CombatListener;
+import ru.mcplugins.tpa.manager.CombatManager;
 import ru.mcplugins.tpa.manager.DamageListener;
+import ru.mcplugins.tpa.manager.EssentialsImport;
 import ru.mcplugins.tpa.manager.PlayerDataManager;
 import ru.mcplugins.tpa.manager.ThemeManager;
 import ru.mcplugins.tpa.manager.EconomyManager;
@@ -121,7 +124,8 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         theme = new ThemeManager(configManager);
         economyManager = new EconomyManager(this, !platform.isFolia());
         requestManager = new RequestManager(this);
-        teleportService = new TeleportService(this, configManager, statsManager, platform, theme);
+        CombatManager combat = new CombatManager(configManager);
+        teleportService = new TeleportService(this, configManager, statsManager, platform, theme, combat);
         requestService = new RequestService(this, requestManager, configManager, statsManager, economyManager, teleportService, platform, playerData);
         updateChecker = new UpdateChecker(this, "customtpa");
         guiHandler = new GUIHandler(requestManager, configManager, platform, playerData, theme);
@@ -134,6 +138,7 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         applyCommandSettings();
         getServer().getPluginManager().registerEvents(new GUIListener(requestManager, requestService, configManager, guiHandler, playerData), this);
         getServer().getPluginManager().registerEvents(new DamageListener(teleportService, configManager), this);
+        getServer().getPluginManager().registerEvents(new CombatListener(combat, teleportService, configManager, platform), this);
         getServer().getPluginManager().registerEvents(this, this);
 
         requestManager.start(requestService::expire);
@@ -358,7 +363,7 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         register("tpadeny", new TPADenyCommand(requestManager, configManager, requestService));
         register("tpcancel", new TPACancelCommand(configManager, requestService));
         register("tpatoggle", new TPAToggleCommand(requestManager, configManager));
-        register("customtpa", new CustomTPACommand(this, configManager));
+        register("customtpa", new CustomTPACommand(this, configManager, new EssentialsImport(this, platform, homeManager, warpManager, configManager)));
         register("tpaauto", new TPAAutoCommand(requestManager, configManager));
         register("tpastats", new StatsCommand(configManager, statsManager));
         register("tpaback", new TPABackCommand(configManager, teleportService));

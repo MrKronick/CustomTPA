@@ -99,4 +99,31 @@ public class BukkitPlatform implements Platform {
         });
         return future;
     }
+
+    @Override
+    public <T> CompletableFuture<T> callLocation(Location location, Supplier<T> supplier) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        Runnable action = () -> {
+            try {
+                future.complete(supplier.get());
+            } catch (Throwable t) {
+                future.completeExceptionally(t);
+            }
+        };
+        if (!asyncTeleport) {
+            location.getChunk().load();
+            action.run();
+            return future;
+        }
+        location.getWorld().getChunkAtAsync(location.getBlockX() >> 4, location.getBlockZ() >> 4).whenComplete((chunk, error) -> {
+            if (error != null) {
+                future.completeExceptionally(error);
+            } else if (Bukkit.isPrimaryThread()) {
+                action.run();
+            } else if (plugin.isEnabled()) {
+                Bukkit.getScheduler().runTask(plugin, action);
+            }
+        });
+        return future;
+    }
 }
