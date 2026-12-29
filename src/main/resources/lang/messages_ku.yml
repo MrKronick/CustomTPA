@@ -133,3 +133,8 @@ world-filtered-sender: "<gray>Tu <red>nikarî <gray>ji vê cîhanê daxwazan bi�
 world-filtered-target: "<gray>Tu <red>nikarî <gray>daxwazan ji vê cîhanê re bişînî.</gray>"
 vault-insufficient-funds: "<gray>Pereyê te <red>têr nake<gray>! <gold>%cost%</gold> pêwîst e"
 vault-charged: "<gray>Ji bo daxwaza teleportê <yellow>%cost%</yellow> hat birîn.</gray>"
+combat-tagged: "<red>Tu di şer de yî! Teleport %seconds% çirkeyan hatiye astengkirin.</red>"
+combat-blocked: "<red>Di şer de tu nikarî teleport bibî. %seconds% çirke bisekine.</red>"
+import-started: "<gray>Mal û warp ji EssentialsX tên anîn...</gray>"
+import-not-found: "<red>Daneyên EssentialsX nehatin dîtin.</red>"
+import-done: "<green>Mal: %homes%, warp: %warps%, derbaskirî: %skipped%.</green>"

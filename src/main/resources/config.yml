@@ -153,6 +153,12 @@ storage:
   table-prefix: customtpa_
   parameters: ""                 # extra JDBC options, for example sslMode=require
 
+# Block teleports during a fight. "duration" is the pause in seconds after the last hit.
+combat:
+  enabled: false
+  duration: 15
+  include-mobs: false
+
 # Protection against mass teleports and request floods.
 # Accepted teleports go through a queue and are executed at a limited speed, so
 # dozens of players teleporting at the same moment cannot freeze the server.

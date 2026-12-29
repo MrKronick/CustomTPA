@@ -64,6 +64,12 @@ commands:
     usage: /<command>
 
 permissions:
+  customtpa.import:
+    description: Import homes and warps from EssentialsX
+    default: op
+  customtpa.bypass.combat:
+    description: Teleport during a fight
+    default: op
   tpa.tpa:
     description: Possibility to send /tpa
     default: true
