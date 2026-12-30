@@ -18,6 +18,24 @@ jobs:
           cache: maven
       - name: Build
         run: mvn -B -ntp clean package
+      - name: Check language files
+        run: |
+          jar=$(ls target/CustomTPA-*.jar | head -n 1)
+          names=$(grep -ohE '"messages(_[A-Za-z_]+)?\.yml"' src/main/java/ru/mcplugins/tpa/manager/ConfigManager.java | tr -d '"' | sort -u)
+          total=$(echo "$names" | grep -c yml)
+          if [ "$total" -lt 75 ]; then
+            echo "::error::Only $total languages are listed in ConfigManager"
+            exit 1
+          fi
+          files=$(unzip -Z1 "$jar")
+          missing=0
+          for name in $names; do
+            if ! echo "$files" | grep -qx "lang/$name"; then
+              echo "::error::lang/$name is missing from the JAR"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] && echo "All $total language files are in the JAR"
       - uses: actions/upload-artifact@v4
         with:
           name: CustomTPA
