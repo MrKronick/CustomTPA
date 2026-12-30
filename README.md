@@ -4,13 +4,13 @@
 
 A winter-themed TPA plugin for Paper, Purpur, Folia, Spigot & Bukkit with 75 languages, GUI, chat buttons, auto‑accept, Vault economy, world filtering, TPA Back, Force TPA and MiniMessage formatting.
 
-I built CustomTPA to make teleporting between players simple and nice to look at. Version 3.0.0 is the Winter Update: a snowy look, a teleport ritual, favorites and a block list, safer teleports, optional homes, warps and spawn, and protection from mass teleports.
+I built CustomTPA to make teleporting between players simple and nice to look at. **Version 3.2.0** adds a combat tag and EssentialsX import, refunds money when a teleport fails, and makes safe teleport work on Folia and for far-away places. It builds on the 3.0 Winter Update and the database support from 3.1.
 
 ## 📊 At a glance
 
 | | |
 |---|---|
-| Latest version | 3.1.1 |
+| Latest version | 3.2.0 |
 | Server software | Paper, Purpur, Folia, Spigot, Bukkit (one JAR) |
 | Minecraft / Java | 1.21+ / Java 21 |
 | Price and license | Free, open source, GPL-3.0 |
@@ -18,10 +18,18 @@ I built CustomTPA to make teleporting between players simple and nice to look at
 | Languages | 75 language files, 34 of them fully translated |
 | Optional integrations | Vault, PlaceholderAPI, LuckPerms, EssentialsX |
 
-## 🆕 New in 3.1
+## 🆕 New in 3.2
 
-- `force-language`: one language for everyone, whatever the game client uses.
+- Combat tag: no teleporting away from a fight (off by default).
+- Import of homes and warps from EssentialsX: `/ctpa import essentials`.
+- Money is refunded when an accepted request does not end in a teleport.
+- Safe teleport now checks far-away places too, also on Folia.
+- Switching from a database back to YAML keeps your data.
+
+**Added in 3.1**
+
 - SQLite, H2, MySQL and PostgreSQL storage for player data.
+- `force-language`: one language for everyone, whatever the game client uses.
 - All messages translated in 34 languages; missing translation files are back.
 
 ## 📦 Installation
@@ -33,7 +41,7 @@ I built CustomTPA to make teleporting between players simple and nice to look at
 
 ## 🗄️ Storage
 
-By default data is saved in YAML files. To use a database, set `storage.type` to `sqlite`, `h2`, `mysql` or `postgresql` and restart. Existing files are imported once into an empty database. Data is not synchronised live between servers, so give each server its own `table-prefix`. H2 and PostgreSQL drivers are downloaded on first start.
+By default data is saved in YAML files. To use a database, set `storage.type` to `sqlite`, `h2`, `mysql` or `postgresql` and restart. Existing files are imported once into an empty database. Data is not synchronised live between servers, so give each server its own `table-prefix`. H2 and PostgreSQL drivers are downloaded on first start. A copy of the database is kept in the `backup` folder, so you can switch back to YAML.
 
 ## ❓ FAQ
 
@@ -55,12 +63,14 @@ No, Vault economy features are not available on Folia.
 
 One JAR works on every supported core: **Paper, Purpur, Folia, Spigot and Bukkit** (Minecraft 1.21+).
 
-✅ Tested on **Paper 1.21.11** and **Folia 1.21.11**.
-
 Vault economy features are not available on Folia.
 
 ## ✨ Features
 
+- **Combat Tag** – teleports are blocked during a fight and shortly after it.
+- **EssentialsX Import** – move homes and warps over with one command.
+- **Databases** – YAML, SQLite, H2, MySQL or PostgreSQL.
+- **One Language for Everyone** – set `force-language` in the config.
 - ❄️ **Winter Theme** – snowflake accents, an icy menu frame, snow particles and a white boss bar (`winter`, `classic` or `auto`)
 - ✨ **Teleport Ritual** – boss bar countdown, particle spiral, rising countdown sound, arrival burst; damage cancels the teleport
 - 📋 **Informative Menu** – world, biome, height and health on every request head, danger warnings, right-click to favorite
@@ -121,6 +131,7 @@ Vault economy features are not available on Folia.
 | `/tpfriends` | Only your favorites can send you requests |
 | `/tpaforce <player>` | Force‑teleport to a player (admin only) |
 | `/customtpa reload` | Reload configuration (`/ctpa`) |
+| `/ctpa import essentials` | Import homes and warps from EssentialsX |
 
 ## 🔑 Permissions
 
@@ -156,6 +167,8 @@ Vault economy features are not available on Folia.
 | `customtpa.block` | Use `/tpblock` | true |
 | `customtpa.friends` | Use `/tpfriends` | true |
 | `customtpa.bypass.safe` | Teleport even when the destination looks dangerous | op |
+| `customtpa.import` | Import homes and warps from EssentialsX | operators |
+| `customtpa.bypass.combat` | Teleport during a fight | operators |
 | `customtpa.bypass.block` | Send requests to players who blocked you | op |
 
 ## 🗣 Languages
@@ -172,6 +185,8 @@ New languages can be added by creating `messages_XX.yml` in the `lang/` folder.
 - **EssentialsX** – optional shared teleport cooldown
 
 ## 🔗 Links
+
+- **CurseForge:** [https://www.curseforge.com/minecraft/bukkit-plugins/customtpa](https://www.curseforge.com/minecraft/bukkit-plugins/customtpa)
 
 - **Modrinth:** [https://modrinth.com/plugin/customtpa](https://modrinth.com/plugin/customtpa)
 - **SpigotMC:** [https://www.spigotmc.org/resources/customtpa.136316/](https://www.spigotmc.org/resources/customtpa.136316/)
