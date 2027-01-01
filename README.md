@@ -1,6 +1,6 @@
 # 🌐 CustomTPA – Modern Teleport Requests
 
-![Version](https://img.shields.io/modrinth/v/customtpa?label=Version&style=flat-square) ![Downloads](https://img.shields.io/modrinth/dt/customtpa?label=Modrinth%20downloads&style=flat-square) [![GitHub releases](https://img.shields.io/badge/GitHub-Releases-blue?style=flat-square)](https://github.com/MrKronick/CustomTPA/releases) ![Servers](https://img.shields.io/bstats/servers/32220?label=Servers&style=flat-square) ![Players](https://img.shields.io/bstats/players/32220?label=Players&style=flat-square) ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B-brightgreen?style=flat-square) ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square) ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
+![Version](https://img.shields.io/modrinth/v/customtpa?label=Version&style=flat-square) ![Downloads](https://img.shields.io/modrinth/dt/customtpa?label=Modrinth%20downloads&style=flat-square) ![GitHub downloads](https://img.shields.io/github/downloads/MrKronick/CustomTPA/total?label=GitHub%20downloads&style=flat-square) ![Servers](https://img.shields.io/bstats/servers/32220?label=Servers&style=flat-square) ![Players](https://img.shields.io/bstats/players/32220?label=Players&style=flat-square) ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B-brightgreen?style=flat-square) ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square) ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
 
 A TPA plugin for Paper, Purpur, Folia, Spigot and Bukkit 1.21+ with GUI, postponed teleports, teleport history, combat tag, safe teleport, homes and warps, EssentialsX import, database support, economy and many languages.
 
@@ -190,6 +190,7 @@ New languages can be added by creating `messages_XX.yml` in the `lang/` folder.
 
 ## 🔗 Links
 
+- **SpigotMC.RU:** [https://spigotmc.ru/resources/customtpa.6335/](https://spigotmc.ru/resources/customtpa.6335/)
 - **CurseForge:** [https://www.curseforge.com/minecraft/bukkit-plugins/customtpa](https://www.curseforge.com/minecraft/bukkit-plugins/customtpa)
 
 - **Modrinth:** [https://modrinth.com/plugin/customtpa](https://modrinth.com/plugin/customtpa)
@@ -211,3 +212,50 @@ Bug reports & suggestions: Discord `mrkronick`
 ## 📈 Servers using CustomTPA
 
 [![bStats graph](https://bstats.org/signatures/bukkit/CustomTPA.svg)](https://bstats.org/plugin/bukkit/CustomTPA/32220)
+
+---
+
+<details>
+<summary><b>🇷🇺 Описание на русском (нажмите, чтобы открыть)</b></summary>
+
+## CustomTPA — запросы на телепортацию
+
+Плагин телепортации для Paper, Purpur, Folia, Spigot и Bukkit 1.21+ (Java 21). Один JAR на все ядра. Бесплатный, с открытым кодом (GPL-3.0).
+
+Я делаю CustomTPA, чтобы телепортация между игроками была простой и красивой. В версии 3.3.0 добавил отложенный телепорт и историю телепортаций.
+
+### Возможности
+- Кнопки в чате и меню запросов с информацией об игроке.
+- Отложенный телепорт: запрос можно принять через несколько секунд, минут, часов или дней. Отложенное сохраняется после перезапуска.
+- История телепортаций с повторным запросом по клику.
+- Безопасный телепорт: предупреждает о лаве, пустоте, высоком падении и мобах.
+- Режим боя: запрет телепорта во время боя и после него (по умолчанию выключен).
+- Ритуал телепорта: полоса отсчёта, частицы и звуки.
+- Избранные, чёрный список и режим «только друзья».
+- Дома, варпы и спавн (по умолчанию выключены).
+- Импорт домов и варпов из EssentialsX одной командой.
+- Хранение в YAML, SQLite, H2, MySQL или PostgreSQL.
+- Экономика через Vault с возвратом денег, если телепорт не состоялся (кроме Folia).
+- PlaceholderAPI, LuckPerms, синхронизация кулдауна с EssentialsX (кроме Folia).
+- 75 языковых файлов, 50 из них переведены полностью. Один язык для всех задаётся настройкой force-language.
+- Лимиты и очередь телепортов для защиты сервера.
+
+### Установка
+1. Положите JAR в папку plugins.
+2. Запустите сервер: плагин создаст config.yml и языковые файлы.
+3. Настройте config.yml и выполните /ctpa reload. Для базы данных, домов, варпов и спавна нужен перезапуск.
+
+### Важно знать
+- Базы данных не синхронизируют игроков между серверами: задайте каждому серверу свой table-prefix.
+- Для H2 и PostgreSQL серверу при первом запуске нужен интернет, чтобы скачать драйверы.
+- Переводы редких языков не проверялись носителями.
+
+### Ссылки
+- [Сайт и вики](https://customtpa.mrkronick.site)
+- [Исходный код на GitHub](https://github.com/MrKronick/CustomTPA)
+- [Modrinth](https://modrinth.com/plugin/customtpa)
+- [CurseForge](https://www.curseforge.com/minecraft/bukkit-plugins/customtpa)
+
+Нашли баг или есть идея? Напишите в обсуждении!
+
+</details>
