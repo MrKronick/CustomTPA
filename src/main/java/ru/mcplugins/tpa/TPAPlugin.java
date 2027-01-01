@@ -35,7 +35,11 @@ import ru.mcplugins.tpa.gui.GUIListener;
 import ru.mcplugins.tpa.manager.ConfigManager;
 import ru.mcplugins.tpa.manager.CombatListener;
 import ru.mcplugins.tpa.manager.CombatManager;
+import ru.mcplugins.tpa.commands.TPAHistoryCommand;
+import ru.mcplugins.tpa.commands.TPALaterCommand;
 import ru.mcplugins.tpa.manager.DamageListener;
+import ru.mcplugins.tpa.manager.HistoryManager;
+import ru.mcplugins.tpa.manager.ScheduleService;
 import ru.mcplugins.tpa.manager.EssentialsImport;
 import ru.mcplugins.tpa.manager.PlayerDataManager;
 import ru.mcplugins.tpa.manager.ThemeManager;
@@ -92,6 +96,8 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
     private volatile RequestLogger requestLogger;
     private volatile EssentialsBridge essentials;
     private DataStore store;
+    private HistoryManager historyManager;
+    private ScheduleService scheduleService;
     private boolean knownPlayersLoaded;
     private Platform.Task saveTask;
 
@@ -115,6 +121,8 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
             warpManager = new WarpManager(this, store);
             spawnManager = new SpawnManager(this, configManager, store);
             loadKnownPlayers();
+            historyManager = new HistoryManager(this, store, configManager);
+            store.load("scheduled");
         } catch (SQLException | IllegalStateException e) {
             getLogger().severe("Storage error: " + e.getMessage());
             getLogger().severe("CustomTPA is disabled so that no data gets lost. Check the storage section in config.yml.");
@@ -133,7 +141,12 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         setupRequestLogger();
         setupEssentials();
 
+        teleportService.setHistory(historyManager);
+        scheduleService = new ScheduleService(this, store, configManager, platform, teleportService, playerData, requestService::refund);
         registerCommands();
+        register("tpalater", new TPALaterCommand(requestManager, requestService, scheduleService, configManager));
+        register("tpahistory", new TPAHistoryCommand(historyManager, configManager));
+        scheduleService.start();
         registerLocationFeatures();
         applyCommandSettings();
         getServer().getPluginManager().registerEvents(new GUIListener(requestManager, requestService, configManager, guiHandler, playerData), this);
@@ -175,6 +188,9 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
         }
         if (teleportService != null) {
             teleportService.stop();
+        }
+        if (scheduleService != null) {
+            scheduleService.shutdown();
         }
         if (requestService != null) {
             requestService.shutdown();
@@ -266,6 +282,9 @@ public final class TPAPlugin extends JavaPlugin implements Listener {
     }
 
     private void saveData() {
+        if (historyManager != null) {
+            historyManager.save();
+        }
         if (statsManager != null) {
             statsManager.save();
         }

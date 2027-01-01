@@ -153,6 +153,17 @@ storage:
   table-prefix: customtpa_
   parameters: ""                 # extra JDBC options, for example sslMode=require
 
+# /tpalater: accept a request later. max-delay accepts s, m, h and d, for example 12h or 7d.
+later:
+  enabled: true
+  max-delay: 7d
+  max-per-player: 3
+
+# /tpahistory: the last teleports of every player.
+history:
+  enabled: true
+  max-entries: 100
+
 # Block teleports during a fight. "duration" is the pause in seconds after the last hit.
 combat:
   enabled: false

@@ -30,6 +30,7 @@ public class TeleportService {
     private final ThemeManager theme;
     private final CombatManager combat;
     private final Map<UUID, Consumer<String>> cancellers = new ConcurrentHashMap<>();
+    private volatile HistoryManager history;
     private final Map<UUID, TeleportTicket> active = new ConcurrentHashMap<>();
     private final Map<String, Long> featureCooldowns = new ConcurrentHashMap<>();
 
@@ -185,6 +186,10 @@ public class TeleportService {
         platform.runEntity(player, () -> bridge.markTeleport(player));
     }
 
+    public void setHistory(HistoryManager history) {
+        this.history = history;
+    }
+
     public void accept(Player sender, Player target, boolean here, Runnable onFail) {
         Player teleporting = here ? target : sender;
         Player destination = here ? sender : target;
@@ -249,6 +254,9 @@ public class TeleportService {
             platform.runEntity(teleporting, () -> MessageUtil.send(teleporting, config.format(teleporting, destination, "request-accepted")));
             platform.runEntity(destination, () -> MessageUtil.send(destination, config.format(destination, teleporting, "request-accepted")));
             stats.addAccepted(accepter);
+            if (history != null) {
+                history.add(teleporting, destination);
+            }
         }, ticket);
     }
 

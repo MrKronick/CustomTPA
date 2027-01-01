@@ -1,36 +1,34 @@
 # 🌐 CustomTPA – Modern Teleport Requests
 
-![Version](https://img.shields.io/modrinth/v/customtpa?label=Version&style=flat-square) ![Downloads](https://img.shields.io/modrinth/dt/customtpa?label=Modrinth%20downloads&style=flat-square) ![GitHub downloads](https://img.shields.io/github/downloads/MrKronick/CustomTPA/total?label=GitHub%20downloads&style=flat-square) ![Servers](https://img.shields.io/bstats/servers/32220?label=Servers&style=flat-square) ![Players](https://img.shields.io/bstats/players/32220?label=Players&style=flat-square) ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B-brightgreen?style=flat-square) ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square) ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
+![Version](https://img.shields.io/modrinth/v/customtpa?label=Version&style=flat-square) ![Downloads](https://img.shields.io/modrinth/dt/customtpa?label=Modrinth%20downloads&style=flat-square) [![GitHub releases](https://img.shields.io/badge/GitHub-Releases-blue?style=flat-square)](https://github.com/MrKronick/CustomTPA/releases) ![Servers](https://img.shields.io/bstats/servers/32220?label=Servers&style=flat-square) ![Players](https://img.shields.io/bstats/players/32220?label=Players&style=flat-square) ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%2B-brightgreen?style=flat-square) ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square) ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
 
-A winter-themed TPA plugin for Paper, Purpur, Folia, Spigot & Bukkit with 75 languages, GUI, chat buttons, auto‑accept, Vault economy, world filtering, TPA Back, Force TPA and MiniMessage formatting.
+A TPA plugin for Paper, Purpur, Folia, Spigot and Bukkit 1.21+ with GUI, postponed teleports, teleport history, combat tag, safe teleport, homes and warps, EssentialsX import, database support, economy and many languages.
 
-I built CustomTPA to make teleporting between players simple and nice to look at. **Version 3.2.0** adds a combat tag and EssentialsX import, refunds money when a teleport fails, and makes safe teleport work on Folia and for far-away places. It builds on the 3.0 Winter Update and the database support from 3.1.
+I built CustomTPA to make teleporting between players simple and nice to look at. **Version 3.3.0** adds `/tpalater` to accept a request later and `/tpahistory` with your past teleports.
 
 ## 📊 At a glance
 
 | | |
 |---|---|
-| Latest version | 3.2.0 |
+| Latest version | 3.3.0 |
 | Server software | Paper, Purpur, Folia, Spigot, Bukkit (one JAR) |
 | Minecraft / Java | 1.21+ / Java 21 |
 | Price and license | Free, open source, GPL-3.0 |
 | Storage | YAML (default), SQLite, H2, MySQL, PostgreSQL |
-| Languages | 75 language files, 34 of them fully translated |
+| Languages | 75 language files, 50 of them fully translated |
 | Optional integrations | Vault, PlaceholderAPI, LuckPerms, EssentialsX |
 
-## 🆕 New in 3.2
+## 🆕 New in 3.3
 
-- Combat tag: no teleporting away from a fight (off by default).
-- Import of homes and warps from EssentialsX: `/ctpa import essentials`.
-- Money is refunded when an accepted request does not end in a teleport.
-- Safe teleport now checks far-away places too, also on Folia.
-- Switching from a database back to YAML keeps your data.
+- `/tpalater <player> <time>`: accept a request later (seconds, minutes, hours, days).
+- Postponed teleports are saved and survive restarts.
+- `/tpahistory`: your past teleports with a click to ask again.
 
-**Added in 3.1**
+**Added before**
 
-- SQLite, H2, MySQL and PostgreSQL storage for player data.
-- `force-language`: one language for everyone, whatever the game client uses.
-- All messages translated in 34 languages; missing translation files are back.
+- Combat tag and import of homes and warps from EssentialsX.
+- Money is refunded when a teleport does not happen.
+- SQLite, H2, MySQL and PostgreSQL storage, and `force-language`.
 
 ## 📦 Installation
 
@@ -67,6 +65,8 @@ Vault economy features are not available on Folia.
 
 ## ✨ Features
 
+- **Postponed Teleports** – accept a request later with `/tpalater`.
+- **Teleport History** – see past teleports with `/tpahistory`.
 - **Combat Tag** – teleports are blocked during a fight and shortly after it.
 - **EssentialsX Import** – move homes and warps over with one command.
 - **Databases** – YAML, SQLite, H2, MySQL or PostgreSQL.
@@ -109,6 +109,9 @@ Vault economy features are not available on Folia.
 | `/tpa <player>` | Request to teleport to a player |
 | `/tpahere <player>` | Invite a player to teleport to you |
 | `/tpaccept [player]` | Accept a request (or select from list) |
+| `/tpalater <player> <time>` | Accept a request later |
+| `/tpalater list` / `cancel <player>` | Manage postponed teleports |
+| `/tpahistory [page]` | Your teleport history |
 | `/tpadeny [player]` | Deny a request |
 | `/tpcancel` | Cancel your outgoing requests |
 | `/tpatoggle` | Toggle receiving requests |
@@ -168,6 +171,7 @@ Vault economy features are not available on Folia.
 | `customtpa.friends` | Use `/tpfriends` | true |
 | `customtpa.bypass.safe` | Teleport even when the destination looks dangerous | op |
 | `customtpa.import` | Import homes and warps from EssentialsX | operators |
+| `tpa.history` | See your teleport history | everyone |
 | `customtpa.bypass.combat` | Teleport during a fight | operators |
 | `customtpa.bypass.block` | Send requests to players who blocked you | op |
 

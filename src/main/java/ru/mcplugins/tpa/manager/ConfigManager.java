@@ -650,6 +650,27 @@ public class ConfigManager {
         return miniMessage.deserialize(convertLegacyToMiniMessage(raw));
     }
 
+    public boolean isLaterEnabled() {
+        return config.getBoolean("later.enabled", true);
+    }
+
+    public long getLaterMaxSeconds() {
+        long seconds = DurationParser.seconds(config.getString("later.max-delay", "7d"));
+        return seconds > 0 ? seconds : 604800L;
+    }
+
+    public int getLaterLimit() {
+        return Math.max(1, config.getInt("later.max-per-player", 3));
+    }
+
+    public boolean isHistoryEnabled() {
+        return config.getBoolean("history.enabled", true);
+    }
+
+    public int getHistoryLimit() {
+        return Math.max(1, Math.min(500, config.getInt("history.max-entries", 100)));
+    }
+
     public boolean isCombatEnabled() {
         return config.getBoolean("combat.enabled", false);
     }

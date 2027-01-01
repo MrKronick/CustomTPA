@@ -142,7 +142,13 @@ public class RequestService {
         }
 
         sendSenderMessage(player, target, here);
-        platform.runEntity(target, () -> sendRequestMessage(target, player, here));
+        platform.runEntity(target, () -> {
+            sendRequestMessage(target, player, here);
+            if (config.isLaterEnabled()) {
+                MessageUtil.send(target, config.getMessage(target, "later-button")
+                        .clickEvent(ClickEvent.suggestCommand("/tpalater " + player.getName() + " ")));
+            }
+        });
     }
 
     public void accept(Player accepter, TPARequest request) {
@@ -271,15 +277,41 @@ public class RequestService {
         return null;
     }
 
-    private void refund(TPARequest request) {
-        double paid = request.getPaid();
-        if (paid <= 0 || !config.isRefundEnabled() || !economy.isEnabled()) {
-            return;
-        }
-        if (!economy.refund(request.getSender(), paid)) {
+    public void postpone(Player accepter, TPARequest request, ScheduleService schedule, long seconds) {
+        int limit = config.getLaterLimit();
+        if (schedule.count(accepter.getUniqueId()) >= limit || schedule.count(request.getSender()) >= limit) {
+            MessageUtil.send(accepter, config.formatReplace(accepter, null, "later-limit", "%limit%", String.valueOf(limit)));
             return;
         }
         Player sender = Bukkit.getPlayer(request.getSender());
+        if (sender == null || requests.take(request.getSender(), request.getTarget()) == null) {
+            MessageUtil.send(accepter, config.getMessage(accepter, "request-inactive"));
+            return;
+        }
+        schedule.add(sender, accepter, request.isHere(), request.getPaid(), seconds);
+        sendPostponed(accepter, sender.getName(), seconds);
+        platform.runEntity(sender, () -> sendPostponed(sender, accepter.getName(), seconds));
+    }
+
+    private void sendPostponed(Player viewer, String other, long seconds) {
+        String text = config.getRawMessage(viewer, "later-set")
+                .replace("%player%", config.escape(other))
+                .replace("%time%", DurationParser.format(seconds));
+        MessageUtil.send(viewer, config.getMessage(viewer, "prefix").append(config.parse(text)));
+    }
+
+    private void refund(TPARequest request) {
+        refund(request.getSender(), request.getPaid());
+    }
+
+    public void refund(UUID payer, double paid) {
+        if (paid <= 0 || !config.isRefundEnabled() || !economy.isEnabled()) {
+            return;
+        }
+        if (!economy.refund(payer, paid)) {
+            return;
+        }
+        Player sender = Bukkit.getPlayer(payer);
         if (sender != null && sender.isOnline()) {
             MessageUtil.send(sender, config.formatReplace(sender, null, "vault-refunded", "%cost%", config.escape(economy.format(paid))));
         }

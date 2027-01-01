@@ -38,6 +38,12 @@ commands:
     aliases: [ctpa]
     permission: customtpa.reload
     permission-message: Unknown command. Type /help for a list of commands.
+  tpalater:
+    description: Postpone an incoming teleport request
+    usage: /<command> <player> <time>
+  tpahistory:
+    description: Show your teleport history
+    usage: /<command> [page]
   tpaauto:
     description: Turn on/off auto-accept requests
     usage: /<command>
@@ -64,6 +70,9 @@ commands:
     usage: /<command>
 
 permissions:
+  tpa.history:
+    description: See your teleport history
+    default: true
   customtpa.import:
     description: Import homes and warps from EssentialsX
     default: op

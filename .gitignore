@@ -1,21 +1,3 @@
-# Maven
 target/
-*.jar
-*.war
-*.ear
-
-# IDE
 .idea/
 *.iml
-.vscode/
-.project
-.classpath
-.settings/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Локальные файлы
-logs/
-*.log
